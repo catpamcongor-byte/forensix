@@ -1,0 +1,18 @@
+# Render Blueprint — Forensix AI Scanner sebagai situs statis.
+# Referensi: https://render.com/docs/blueprint-spec (diverifikasi 14 Des 2026)
+services:
+  - type: web                # "web untuk layanan web ATAU situs statis"
+    runtime: static           # situs statis memakai runtime khusus
+    name: forensix            # nama layanan = alamat forensix.onrender.com (ubah bila sudah diambil)
+    buildCommand: 'true'      # tidak ada langkah bangun; berkas disajikan apa adanya
+    staticPublishPath: ./     # berkas statis berada di akar repositori
+    headers:
+      - path: /vendor/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /js/*
+        name: Cache-Control
+        value: public, max-age=3600
+      - path: /css/*
+        name: Cache-Control
+        value: public, max-age=3600

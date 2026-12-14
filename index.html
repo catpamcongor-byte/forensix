@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id" data-single="0">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FORENSIX AI SCANNER — Deteksi Manipulasi Data Real-Time</title>
+<meta name="description" content="Audit forensik data dengan AI: uji Benford, konsistensi rantai akun, Isolation Forest, dan skor risiko. Membaca foto (OCR), Word, PDF, Excel, dan CSV.">
+<meta name="keywords" content="forensik data,deteksi manipulasi,benford,isolation forest,audit AI,fraud detection">
+<meta name="theme-color" content="#050b16">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22%23050b16%22%2F%3E%3Cpath%20d%3D%22M16%205l9%204v7c0%205.6-3.8%209.4-9%2011-5.2-1.6-9-5.4-9-11V9l9-4z%22%20fill%3D%22none%22%20stroke%3D%22%2322d3ee%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M12%2016.5l2.8%202.8%205.2-5.6%22%20fill%3D%22none%22%20stroke%3D%22%2322d3ee%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2210.5%22%20fill%3D%22none%22%20stroke%3D%22%23ff2d78%22%20stroke-width%3D%220.8%22%20stroke-dasharray%3D%222%203%22%2F%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="css/10-base.css">
+<link rel="stylesheet" href="css/20-sections.css">
+</head>
+<body>
+<div class="scanlines" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="container topbar-in">
+    <a class="brand" href="#top" aria-label="Forensix AI Scanner — ke atas">
+      <span class="cube" aria-hidden="true"><span class="cube-in">
+        <span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l7 3v6c0 4.4-3 7.4-7 9-4-1.6-7-4.6-7-9V6l7-3z" stroke-linejoin="round"></path><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+        <span></span><span></span><span></span><span></span><span></span>
+      </span></span>
+      <span class="brand-text">
+        <h1>AI Forensic Audit</h1>
+        <p>Forensix AI Scanner <span id="ver">v3.0</span></p>
+      </span>
+    </a>
+    <div class="topbar-status">
+      <span class="pill pill-gw" id="gwPill" title="Status gateway / host yang melayani aplikasi"><i class="dot dot-off"></i><span class="gw-t">GATEWAY</span></span>
+      <span class="pill" id="statePill"><i class="dot dot-pink"></i><span id="stateLabel">SIAGA</span></span>
+    </div>
+  </div>
+</header>
+
+<main class="container main" id="top">
+
+  <!-- HERO -->
+  <section class="hero rise3d" aria-label="Pembuka">
+    <div class="hero-copy">
+      <p class="eyebrow"><i class="dot dot-pink pulse"></i>REC · ANALISIS REAL-TIME</p>
+      <h2 class="hero-title" id="heroTitle"><span class="t-cyan">DETEKSI</span> <span class="t-pink">MANIPULASI</span> <span class="t-cyan">DATA</span></h2>
+      <p class="lede">Analisis forensik nyata — bukan simulasi. Uji Benford, konsistensi rantai akun, dan model AI Isolation Forest bekerja langsung di perangkat Anda. Semua tulisan dan angka dari foto, hasil scan, Word, PDF, Excel, maupun CSV dideteksi dan diperiksa. Berkas tidak pernah diunggah ke mana pun.</p>
+      <ul class="stats" id="heroStats" aria-label="Ringkasan audit tersimpan">
+        <li class="chip chip-cyan">AUDIT <b id="statAudits">0</b></li>
+        <li class="chip chip-pink">TEMUAN <b id="statFindings">0</b></li>
+        <li class="chip chip-amber">RATA-RATA SKOR <b id="statScore">–</b></li>
+      </ul>
+    </div>
+    <div class="slab hero-scene tilt">
+      <div class="rail"><i class="led"></i>PRATINJAU 3D · HUKUM BENFORD<span class="rail-r" id="sceneState">SESI 01</span></div>
+      <div class="scene">
+        <canvas id="benfordScene" role="img" aria-label="Grafik batang 3D distribusi digit awal menurut hukum Benford"></canvas>
+        <div class="scene-tip" id="benfordTip" hidden></div>
+        <div class="scene-tools" aria-label="Kontrol tampilan 3D">
+          <button type="button" class="btn btn-icon" data-scene="benford" data-act="in" aria-label="Perbesar">+</button>
+          <button type="button" class="btn btn-icon" data-scene="benford" data-act="out" aria-label="Perkecil">−</button>
+          <button type="button" class="btn btn-icon" data-scene="benford" data-act="reset" aria-label="Atur ulang sudut kamera" style="font-size:13px">⟲</button>
+        </div>
+      </div>
+      <p class="scene-cap">Seret untuk memutar · gulir untuk zoom · digit 1–9</p>
+    </div>
+  </section>
+
+  <!-- MODUL 01: PEMINDAI -->
+  <section class="slab module rise3d" id="scan" style="--delay:80ms" aria-label="Pemindai berkas">
+    <div class="rail"><i class="led" id="scanLed"></i>MODUL 01 · PEMINDAI<span class="rail-r"><span id="engStatus">MESIN: —</span></span></div>
+    <div class="scan-body">
+      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Unggah berkas untuk dianalisis">
+        <div class="dz-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 16V4m0 0L8 8m4-4l4 4" stroke-linecap="round" stroke-linejoin="round"></path><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" stroke-linecap="round"></path></svg></div>
+        <p class="dz-title">Letakkan berkas di sini atau klik untuk memilih</p>
+        <p class="dz-sub">Analisis nyata — bukan simulasi. Maks 20 MB per berkas.</p>
+        <div class="tiles">
+          <div class="tile tile-photo tilt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 5h10l6 6v8a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zm10 0v6h6M8 13h8M8 17h5" stroke-linecap="round" stroke-linejoin="round"></path></svg><b>FOTO</b><small>JPG · PNG · WEBP</small></div>
+          <div class="tile tile-word tilt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3h8l4 4v14H6V3zm8 0v4h4M9 12h6M9 16h6M9 8h2" stroke-linecap="round" stroke-linejoin="round"></path></svg><b>WORD</b><small>.docx</small></div>
+          <div class="tile tile-pdf tilt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3h8l4 4v14H6V3zm8 0v4h4M9 13h6M9 17h4" stroke-linecap="round" stroke-linejoin="round"></path></svg><b>PDF</b><small>.pdf</small></div>
+          <div class="tile tile-xls tilt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16v16H4V4zm3 4h4m2 0h4M7 12h4m2 0h4M7 16h4m2 0h4" stroke-linecap="round" stroke-linejoin="round"></path></svg><b>EXCEL</b><small>.xlsx · .csv</small></div>
+        </div>
+        <input type="file" id="fileInput" class="visually-hidden" multiple accept=".csv,.txt,.tsv,.xlsx,.xlsm,.docx,.pdf,image/*">
+        <div class="scanline" aria-hidden="true"></div>
+      </div>
+      <aside class="scan-side">
+        <div class="opt">
+          <p class="ttl">Pengaturan pindaian</p>
+          <label class="switch"><span class="lbl">OCR gambar &amp; halaman tanpa teks</span><input type="checkbox" id="optOcrPdf" checked><span class="tr"></span></label>
+          <p class="hint">Halaman PDF hasil scan dan gambar di dalam Word (tanpa lapisan teks) dibaca dengan OCR, maksimal 30 halaman PDF dan 4 gambar Word per berkas. Halaman berbasis gambar memakan waktu lebih lama.</p>
+          <label class="switch"><span class="lbl">OCR dua tahap (foto sulit)</span><input type="checkbox" id="optOcrDeep" checked><span class="tr"></span></label>
+          <p class="hint">Jika hasil pembacaan pertama kurang yakin, gambar dibaca ulang dengan mode blok tunggal setelah kontrasnya dipertegas; hasil dengan keyakinan lebih tinggi yang dipakai.</p>
+          <div class="field" style="margin-top:10px">
+            <label for="optSens">Sensitivitas model AI</label>
+            <select id="optSens">
+              <option value="low">Rendah — hanya pencilan jelas</option>
+              <option value="normal" selected>Normal (bawaan)</option>
+              <option value="high">Tinggi — tandai lebih banyak</option>
+            </select>
+          </div>
+          <label class="switch" title="Hanya aktif bila aplikasi dilayani lewat gateway (bukan berkas lokal / hosting statis). Isi berkas tidak pernah dikirim."><span class="lbl">Kirim metadata jejak audit ke gateway</span><input type="checkbox" id="optTrail"><span class="tr"></span></label>
+          <p class="hint">Bila gateway aktif dan sakelar ini dihidupkan, aplikasi hanya mengirim kode audit, jenis berkas, jumlah baris, skor, dan jumlah temuan — nama berkas, isi berkas, dan angka di dalamnya tidak pernah dikirim.</p>
+        </div>
+        <button type="button" class="btn btn-sm" id="btnClear" hidden>Kosongkan antrean</button>
+      </aside>
+    </div>
+    <div class="queue" id="queue" hidden aria-label="Antrean berkas"></div>
+  </section>
+
+  <!-- MODUL 02: CARA KERJA -->
+  <section class="rise3d" id="methods" style="--delay:160ms" aria-label="Cara kerja">
+    <div class="methods" id="methodCards"></div>
+  </section>
+
+  <!-- HASIL -->
+  <section id="results" hidden aria-label="Hasil analisis">
+    <div class="slab res-head">
+      <div class="file-chips" id="fileChips"></div>
+      <div class="res-meta">
+        <p class="fn" id="resFile">—</p>
+        <span class="chip" id="resType">—</span>
+        <span class="chip" id="resCode">—</span>
+        <span class="chip" id="resTime">—</span>
+        <span class="chip" id="resRows">—</span>
+        <div class="res-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btnPdf">Unduh laporan PDF</button>
+          <button type="button" class="btn btn-sm" id="btnCopy">Salin ringkasan</button>
+          <button type="button" class="btn btn-sm" id="btnTxt">Teks (.txt)</button>
+          <button type="button" class="btn btn-sm" id="btnNums">Angka (.csv)</button>
+        </div>
+      </div>
+    </div>
+    <div class="res-grid">
+      <div class="slab gauge-card tilt">
+        <canvas id="gauge" width="300" height="300" role="img" aria-label="Skor risiko"></canvas>
+        <div>
+          <p class="g-sub">SKOR RISIKO · 0–100</p>
+          <p class="g-lvl" id="gaugeLvl">—</p>
+          <p class="g-sub" id="gaugeSub">—</p>
+        </div>
+        <div class="comps" id="comps"></div>
+      </div>
+      <div class="slab kpis" id="kpis"></div>
+    </div>
+    <div class="slab module">
+      <div class="tabs" role="tablist" id="tabs">
+        <button class="tab" role="tab" data-pane="findings">TEMUAN <span class="cnt" id="cntFindings">0</span></button>
+        <button class="tab" role="tab" data-pane="benford">BENFORD 3D</button>
+        <button class="tab" role="tab" data-pane="chain">RELASI AKUN</button>
+        <button class="tab" role="tab" data-pane="forest">AI 3D</button>
+        <button class="tab" role="tab" data-pane="text">TEKS &amp; ANGKA</button>
+        <button class="tab" role="tab" data-pane="data">DATA</button>
+      </div>
+      <div class="pane" id="pane-findings" role="tabpanel"></div>
+      <div class="pane" id="pane-benford" role="tabpanel" hidden>
+        <div class="ph"><h3>Distribusi digit awal — batang 3D</h3><p>Harapan Benford (rangka) vs data Anda (batang). Pink = menyimpang.</p></div>
+        <div class="scene scene-lg"><canvas id="benfordScene2" role="img" aria-label="Grafik batang 3D digit pertama"></canvas><div class="scene-tip" id="benfordTip2" hidden></div>
+          <div class="scene-tools">
+            <button type="button" class="btn btn-icon" data-scene="benford2" data-act="in" aria-label="Perbesar">+</button>
+            <button type="button" class="btn btn-icon" data-scene="benford2" data-act="out" aria-label="Perkecil">−</button>
+            <button type="button" class="btn btn-icon" data-scene="benford2" data-act="reset" aria-label="Atur ulang sudut kamera" style="font-size:13px">⟲</button>
+          </div>
+        </div>
+        <div id="benfordTables" style="margin-top:14px"></div>
+      </div>
+      <div class="pane" id="pane-chain" role="tabpanel" hidden></div>
+      <div class="pane" id="pane-forest" role="tabpanel" hidden>
+        <div class="ph"><h3>Peta pencilan 3D — Isolation Forest</h3><p>Setiap titik = satu baris/angka. Sumbu: urutan waktu, nilai (log), skor isolasi.</p>
+          <div class="grow"></div>
+          <span class="chip">PENCILAN <b id="forestCount">0</b></span></div>
+        <div class="scene scene-lg"><canvas id="forestScene" role="img" aria-label="Diagram tebar 3D pencilan"></canvas><div class="scene-tip" id="forestTip" hidden></div>
+          <div class="scene-tools">
+            <button type="button" class="btn btn-icon" data-scene="forest" data-act="in" aria-label="Perbesar">+</button>
+            <button type="button" class="btn btn-icon" data-scene="forest" data-act="out" aria-label="Perkecil">−</button>
+            <button type="button" class="btn btn-icon" data-scene="forest" data-act="reset" aria-label="Atur ulang sudut kamera" style="font-size:13px">⟲</button>
+          </div>
+        </div>
+        <div id="forestTables" style="margin-top:14px"></div>
+      </div>
+      <div class="pane" id="pane-text" role="tabpanel" hidden></div>
+      <div class="pane" id="pane-data" role="tabpanel" hidden></div>
+    </div>
+  </section>
+
+  <!-- MODUL 03: RIWAYAT -->
+  <section class="slab module rise3d" id="history" style="--delay:240ms" aria-label="Riwayat audit">
+    <div class="rail"><i class="led led-ok" id="dbLed"></i>MODUL 03 · RIWAYAT AUDIT<span class="rail-r" id="dbStatus">DB: —</span></div>
+    <div class="hist-tools">
+      <input type="search" id="histSearch" placeholder="Cari kode atau nama berkas…" aria-label="Cari riwayat">
+      <span class="sp"></span>
+      <button type="button" class="btn btn-sm" id="btnHistCsv">Ekspor riwayat (.csv)</button>
+      <button type="button" class="btn btn-sm btn-danger" id="btnHistClear">Kosongkan riwayat</button>
+    </div>
+    <div class="tbl-wrap"><table class="tbl" id="histTable">
+      <thead><tr><th>Code</th><th>File</th><th class="r">Rows</th><th class="r">Outliers</th><th>Score</th><th class="r">Time</th><th>Aksi</th></tr></thead>
+      <tbody id="histBody"></tbody>
+    </table></div>
+    <p class="empty" id="histEmpty">Belum ada audit. Unggah berkas (CSV/Excel/Word/PDF/gambar) untuk memulai.</p>
+  </section>
+
+  <p class="foot">
+    <b>Forensix AI Scanner <span id="ver2">v3.0</span></b> — analisis berjalan sepenuhnya di browser Anda: berkas tidak diunggah ke server mana pun. Riwayat audit tersimpan di perangkat ini (IndexedDB).
+    Mesin: Benford · Relasi Akun · Isolation Forest. <span class="k" id="footEngine">Status mesin: —</span>
+  </p>
+</main>
+
+<footer class="statusbar">
+  <div class="container statusbar-in">
+    <span class="st-label"><i class="dot dot-off" id="stDot"></i><span id="stState">IDLE</span></span>
+    <div class="st-bar" aria-hidden="true"><i id="stFill"></i></div>
+    <span class="st-time" id="stTime" aria-label="Waktu analisis berjalan">0,0 s</span>
+    <span class="st-log" id="stLog"></span>
+  </div>
+</footer>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<noscript><p style="padding:20px;text-align:center;font-family:monospace">Forensix AI Scanner memerlukan JavaScript untuk berjalan.</p></noscript>
+
+<script src="js/00-core.js"></script>
+<script src="js/10-viz3d.js"></script>
+<script src="js/20-text.js"></script>
+<script src="js/40-engine.js"></script>
+<script src="js/50-forensic.js"></script>
+<script src="js/52-chain.js"></script>
+<script src="js/54-forest.js"></script>
+<script src="js/56-doc.js"></script>
+<script src="js/58-integrity.js"></script>
+<script src="js/60-report.js"></script>
+<script src="js/70-store.js"></script>
+<script src="js/90-ui.js"></script>
+<script src="js/92-ui2.js"></script>
+<script src="js/94-readers.js"></script>
+<script src="js/95-main.js"></script>
+</body>
+</html>
