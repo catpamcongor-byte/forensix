@@ -27,24 +27,29 @@ server lokal:
 
 lalu buka http://localhost:8080.
 
-## Deploy
+## Deploy — hosting statis gratis, tanpa kartu kredit
 
-1. **Render** (situs statis): sudah ada `render.yaml` di akar repositori ini.
-   Di dashboard.render.com pilih **New -> Blueprint**, hubungkan repositori ini,
-   lalu **Deploy Blueprint**. Alamat: `https://forensix.onrender.com`
-   (ubah `name:` di render.yaml bila nama sudah diambil orang).
-2. **GitHub Pages**: **Settings -> Pages -> Deploy from a branch -> main -> / (root)**.
-   Alamat: `https://<nama-akun>.github.io/<nama-repo>/`
-3. **Cloudflare Pages**: seret isi repositori ini (atau zip dari folder ini)
-   ke Workers & Pages -> Create -> Pages -> Upload assets.
+**GitHub Pages adalah tuan rumah utama repositori ini.** Situs tayang di:
+<https://catpamcongor-byte.github.io/forensix/>
 
-Batas paket gratis (diverifikasi 14 Des 2026 dari dokumentasi resmi masing-masing):
+Untuk repo lain, nyalakan lewat **Settings → Pages → Deploy from a branch →
+main → / (root)**. Setiap `git push` ke `main` otomatis membangun ulang situs.
 
-| Batas | GitHub Pages | Render (Hobby) |
-| --- | --- | --- |
-| Ukuran / lebar jalur | situs maks 1 GB; 100 GB/bulan (batas lunak) | 5 GB/bulan |
-| Bangun / pipeline | 10 build/jam (batas lunak) | 500 menit/bulan |
-| Unggah web GitHub | 100 berkas sekaligus; 25 MiB per berkas | - |
+> Render dikeluarkan dari daftar: paket gratisnya meminta kartu kredit.
+> Semua angka di bawah diverifikasi 14 Des 2026 dari dokumentasi resmi
+> masing-masing platform.
+
+| | GitHub Pages | Cloudflare Pages | Netlify Free | Vercel Hobby |
+| --- | --- | --- | --- | --- |
+| Bandwidth / bulan | 100 GB (batas lunak) | tanpa batas yang dipublikasikan | pool 300 kredit: 20 kredit/GB, deploy 15 kredit, 2 kredit/10rb request | 100 GB data transfer |
+| Build | 10/jam (lunak); maks 10 menit | 500/bulan; 1 bersamaan | dari pool kredit | 100 deploy/hari; maks 45 menit |
+| Ukuran | situs maks 1 GB | 20.000 berkas; 25 MiB/aset | — | unggah sumber 100 MB |
+| Kartu kredit | tidak perlu | tidak perlu | tidak perlu | tidak perlu |
+| Catatan | tidak pernah tidur | — | lewat batas = dijeda, tidak ditagih | non-komersial (fair use) |
+
+**Cloudflare Pages** (cadangan bila butuh bandwidth sangat besar): Workers & Pages
+→ Create → Pages → **Upload assets** → seret isi repositori ini.
+Alamat: `https://<nama-proyek>.pages.dev`.
 
 ## Lisensi pustaka pihak ketiga
 
